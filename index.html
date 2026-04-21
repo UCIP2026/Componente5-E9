@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UCIP-UNOPS · Componente 5 · Enmienda No. 9</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0D1B3E;
+    --navy2: #152347;
+    --navy3: #1B2E6B;
+    --gold: #C9A84C;
+    --gold2: #E8C96A;
+    --red: #CE1126;
+    --teal: #0D9488;
+    --teal2: #14B8A6;
+    --sky: #38BDF8;
+    --white: #F8FAFF;
+    --muted: #8A9CC0;
+    --card: #162040;
+    --card2: #1A2850;
+    --border: rgba(201,168,76,0.18);
+    --green: #22C55E;
+    --orange: #F59E0B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0A1428 0%, #162040 60%, #1B2E6B 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(201,168,76,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .logo-block { display: flex; align-items: center; gap: 20px; }
+  .logo-flag {
+    width: 48px; height: 32px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15);
+    flex-shrink: 0;
+  }
+  .flag-q1 { background: white; }
+  .flag-q2 { background: var(--red); }
+  .flag-q3 { background: var(--red); }
+  .flag-q4 { background: white; }
+  .header-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 3px;
+    color: var(--white); line-height: 1;
+  }
+  .header-text p {
+    font-size: 11px; color: var(--muted); letter-spacing: 1.5px;
+    text-transform: uppercase; margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .header-right { text-align: right; }
+  .badge-enmienda {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--navy);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 3px;
+    padding: 6px 18px; border-radius: 4px;
+  }
+  .header-date {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--muted); margin-top: 6px;
+  }
+
+  /* ── SUBHEADER TABS ── */
+  .tabs {
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; gap: 0;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: 12px; font-weight: 500;
+    color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    letter-spacing: 0.5px; transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+  }
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── LAYOUT ── */
+  .main { padding: 30px 40px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px; margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 22px;
+    position: relative; overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+  .kpi-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.gold::after { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .kpi-card.teal::after { background: linear-gradient(90deg, var(--teal), var(--teal2)); }
+  .kpi-card.red::after  { background: linear-gradient(90deg, var(--red), #FF4444); }
+  .kpi-card.sky::after  { background: linear-gradient(90deg, #1B2E6B, var(--sky)); }
+  .kpi-label {
+    font-size: 10px; letter-spacing: 1.5px;
+    color: var(--muted); text-transform: uppercase;
+    font-family: 'DM Mono', monospace; margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 1px;
+    line-height: 1;
+  }
+  .kpi-card.gold .kpi-value { color: var(--gold2); }
+  .kpi-card.teal .kpi-value { color: var(--teal2); }
+  .kpi-card.red  .kpi-value { color: #FF6B6B; }
+  .kpi-card.sky  .kpi-value { color: var(--sky); }
+  .kpi-sub {
+    font-size: 11px; color: var(--muted);
+    margin-top: 6px; font-weight: 300;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-block { margin: 16px 0; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted);
+    margin-bottom: 6px; font-family: 'DM Mono', monospace;
+  }
+  .progress-track {
+    height: 6px; background: rgba(255,255,255,0.06);
+    border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .fill-gold  { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .fill-teal  { background: linear-gradient(90deg, var(--teal), var(--teal2)); }
+  .fill-red   { background: linear-gradient(90deg, var(--red), #FF6B6B); }
+  .fill-sky   { background: linear-gradient(90deg, #1B2E6B, var(--sky)); }
+  .fill-green { background: linear-gradient(90deg, #16A34A, var(--green)); }
+
+  /* ── GRID 2+1 ── */
+  .grid-2col {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+  .grid-3col {
+    display: grid; grid-template-columns: 2fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+  .grid-3equal {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px; margin-bottom: 24px;
+  }
+
+  /* ── CHART CARD ── */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 22px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--white); letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .card-subtitle {
+    font-size: 11px; color: var(--muted);
+    margin-bottom: 18px; font-family: 'DM Mono', monospace;
+  }
+  .chart-wrap { position: relative; }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    text-align: left; padding: 8px 12px;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 1px; font-weight: 400;
+    text-transform: uppercase;
+  }
+  td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.025); }
+  .amount { font-family: 'DM Mono', monospace; text-align: right; }
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 99px;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.5px;
+  }
+  .pill-green  { background: rgba(34,197,94,0.15); color: var(--green); }
+  .pill-gold   { background: rgba(201,168,76,0.15); color: var(--gold2); }
+  .pill-orange { background: rgba(245,158,11,0.15); color: var(--orange); }
+  .pill-muted  { background: rgba(138,156,192,0.15); color: var(--muted); }
+  .pill-red    { background: rgba(206,17,38,0.2); color: #FF6B6B; }
+
+  /* ── INGRESOS TABLE ── */
+  .ing-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .ing-row:last-child { border-bottom: none; }
+  .ing-label { font-size: 13px; }
+  .ing-label small { display: block; font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 2px; }
+  .ing-amount { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+  .ing-amount.gold { color: var(--gold2); }
+
+  /* ── MINI STAT ── */
+  .mini-stat-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .mini-stat {
+    background: var(--card2);
+    border-radius: 8px; padding: 14px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .mini-stat-label { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.8px; text-transform: uppercase; }
+  .mini-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; margin-top: 4px; }
+
+  /* ── SECTION 2 SPECIFIC ── */
+  .dir-list { display: flex; flex-direction: column; gap: 12px; }
+  .dir-item {
+    background: var(--card2); border-radius: 8px; padding: 14px 16px;
+    border-left: 3px solid var(--teal);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dir-item.gold-border { border-left-color: var(--gold); }
+  .dir-item.sky-border { border-left-color: var(--sky); }
+  .dir-name { font-size: 12px; font-weight: 500; }
+  .dir-name small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .dir-nums { text-align: right; }
+  .dir-nums .val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+  .dir-nums .pct { font-size: 10px; color: var(--muted); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .kpi-card:nth-child(1){ animation-delay: 0.05s; }
+  .kpi-card:nth-child(2){ animation-delay: 0.10s; }
+  .kpi-card:nth-child(3){ animation-delay: 0.15s; }
+  .kpi-card:nth-child(4){ animation-delay: 0.20s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .grid-2col, .grid-3col, .grid-3equal { grid-template-columns: 1fr; }
+    header { padding: 20px; }
+    .main { padding: 20px; }
+    .tabs { padding: 0 20px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-block">
+    <div class="logo-flag">
+      <div class="flag-q1"></div>
+      <div class="flag-q2"></div>
+      <div class="flag-q3"></div>
+      <div class="flag-q4"></div>
+    </div>
+    <div class="header-text">
+      <h1>MOP · UCIP–UNOPS</h1>
+      <p>Control de Disponibilidad Financiera · Componente 5</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge-enmienda">ENMIENDA No. 9</div>
+    <div class="header-date">Actualizado al 15 de abril de 2026</div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showSection('resumen')">Resumen General</div>
+  <div class="tab" onclick="showSection('ejecucion')">Ejecución Presupuestaria</div>
+  <div class="tab" onclick="showSection('rubros')">Rubros de Inversión</div>
+  <div class="tab" onclick="showSection('comparativo')">E-8 vs E-9</div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════════
+     SECTION 1: RESUMEN GENERAL
+══════════════════════════════════════════ -->
+<div id="resumen" class="section active">
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi-card gold">
+      <div class="kpi-label">Total Ingresos Transferidos</div>
+      <div class="kpi-value">B/. 12.87M</div>
+      <div class="kpi-sub">Gestiones de Cobros + GC-24-B + GC-24-C</div>
+      <div class="progress-block">
+        <div class="progress-label"><span>Cobros E-9</span><span>100%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-gold" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Total Gastos de Inversión</div>
+      <div class="kpi-value">B/. 10.29M</div>
+      <div class="kpi-sub">Inversión programable + Costos UNOPS</div>
+      <div class="progress-block">
+        <div class="progress-label"><span>vs Total Ingresos</span><span>79.9%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-teal" style="width:79.9%"></div></div>
+      </div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Total Pagado (Ejecutado)</div>
+      <div class="kpi-value">B/. 980K</div>
+      <div class="kpi-sub">OC pagadas / ejecutadas</div>
+      <div class="progress-block">
+        <div class="progress-label"><span>vs Presupuesto Asig.</span><span>9.4%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-red" style="width:9.4%"></div></div>
+      </div>
+    </div>
+    <div class="kpi-card sky">
+      <div class="kpi-label">Efectivo Disponible</div>
+      <div class="kpi-value">B/. 1.52M</div>
+      <div class="kpi-sub">Ingresos menos gastos totales</div>
+      <div class="progress-block">
+        <div class="progress-label"><span>vs Total Ingresos</span><span>11.8%</span></div>
+        <div class="progress-track"><div class="progress-fill fill-sky" style="width:11.8%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="grid-3col">
+    <!-- Fuentes de Ingresos -->
+    <div class="chart-card">
+      <div class="card-title">Fuentes de Ingresos · Enmienda No. 9</div>
+      <div class="card-subtitle">OCT 2025 – DIC 2026 · Total B/. 12,867,962</div>
+      <div class="ing-row">
+        <div class="ing-label">
+          GC-23-A
+          <small>Gestión de cobro 2025 — vigencia fiscal 2025</small>
+        </div>
+        <div class="ing-amount gold">B/. 5,567,962</div>
+      </div>
+      <div class="ing-row">
+        <div class="ing-label">
+          GC-24-B
+          <small>Presupuesto 2026 — primera partida</small>
+        </div>
+        <div class="ing-amount gold">B/. 400,000</div>
+      </div>
+      <div class="ing-row">
+        <div class="ing-label">
+          GC-24-C
+          <small>Presupuesto 2026 — partida principal</small>
+        </div>
+        <div class="ing-amount gold">B/. 6,900,000</div>
+      </div>
+      <div style="margin-top:18px;">
+        <div class="chart-wrap" style="height:160px;">
+          <canvas id="chartIngresos"></canvas>
+        </div>
+      </div>
+      <div style="margin-top:14px; background:rgba(201,168,76,0.07); border-radius:8px; padding:10px 14px;">
+        <div style="display:flex; justify-content:space-between; font-size:11px;">
+          <span style="color:var(--muted); font-family:'DM Mono', monospace;">PENDIENTE TRANSFERENCIA MEF</span>
+          <span style="color:#FF6B6B; font-family:'DM Mono', monospace; font-weight:500;">B/. 2,956,417</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado de Fondos -->
+    <div class="chart-card">
+      <div class="card-title">Estado de Fondos</div>
+      <div class="card-subtitle">Compromisos vs disponibilidad</div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartEstado"></canvas>
+      </div>
+      <div style="margin-top:16px;" class="mini-stat-row">
+        <div class="mini-stat">
+          <div class="mini-stat-label">OC Saldo por pagar</div>
+          <div class="mini-stat-val" style="color: var(--gold2);">B/. 4.43M</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">En trámite OC</div>
+          <div class="mini-stat-val" style="color: var(--sky);">B/. 1.99M</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">VoBo MOP</div>
+          <div class="mini-stat-val" style="color: var(--orange);">B/. 2.88M</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label">Costos UNOPS</div>
+          <div class="mini-stat-val" style="color: var(--teal2);">B/. 1.69M</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Presupuesto Total -->
+  <div class="chart-card">
+    <div class="card-title">Flujo de Ejecución Presupuestaria · Enmienda No. 9</div>
+    <div class="card-subtitle">Presupuesto total programable B/. 22,659,394 · Presupuesto E-9 asignado B/. 13,224,331.77</div>
+    <div class="progress-block" style="margin-top: 10px;">
+      <div class="progress-label"><span>Pagado · B/. 980,445.89</span><span>9.4% del asignado</span></div>
+      <div class="progress-track" style="height:10px;"><div class="progress-fill fill-green" style="width:9.4%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>OC Firmadas (Comprometido) · B/. 5,408,513.89</span><span>51.6%</span></div>
+      <div class="progress-track" style="height:10px;"><div class="progress-fill fill-gold" style="width:51.6%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>Total Comprometido (con trámites) · B/. 10,288,825.59</span><span>77.8%</span></div>
+      <div class="progress-track" style="height:10px;"><div class="progress-fill fill-teal" style="width:77.8%"></div></div>
+    </div>
+    <div class="progress-block">
+      <div class="progress-label"><span>Saldo Presupuestario E-9 · B/. 9,614,926.23</span><span>72.7% sin comprometer</span></div>
+      <div class="progress-track" style="height:10px;"><div class="progress-fill fill-sky" style="width:72.7%"></div></div>
+    </div>
+  </div>
+
+</div><!-- /resumen -->
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 2: EJECUCIÓN PRESUPUESTARIA
+══════════════════════════════════════════ -->
+<div id="ejecucion" class="section">
+
+  <div class="kpi-row" style="grid-template-columns: repeat(3,1fr);">
+    <div class="kpi-card gold">
+      <div class="kpi-label">Presupuesto Asignado E-9</div>
+      <div class="kpi-value">B/. 10.47M</div>
+      <div class="kpi-sub">Inversión programable total</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Total Comprometido</div>
+      <div class="kpi-value">B/. 10.29M</div>
+      <div class="kpi-sub">OC firmadas + trámites + VoBo</div>
+    </div>
+    <div class="kpi-card sky">
+      <div class="kpi-label">Costos UNOPS</div>
+      <div class="kpi-value">B/. 1.69M</div>
+      <div class="kpi-sub">Gestión B/.1.39M + Indirectos B/.1.37M</div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <!-- Por Dirección -->
+    <div class="chart-card">
+      <div class="card-title">Ejecución por Dirección</div>
+      <div class="card-subtitle">Presupuesto asignado vs. comprometido E-9</div>
+      <div class="chart-wrap" style="height:280px;">
+        <canvas id="chartDirecciones"></canvas>
+      </div>
+    </div>
+
+    <!-- Detalle por dirección -->
+    <div class="chart-card">
+      <div class="card-title">Detalle por Dirección · Estado Actual</div>
+      <div class="card-subtitle">Comprometido y pendiente al 15/04/2026</div>
+      <div class="dir-list">
+        <div class="dir-item gold-border">
+          <div class="dir-name">
+            Dir. de Industrias
+            <small>Ing. Rodolfo De Obarrio</small>
+          </div>
+          <div class="dir-nums">
+            <div class="val" style="color:var(--gold2);">B/. 4,597,414.67</div>
+            <div class="pct">Comprometido total</div>
+          </div>
+        </div>
+        <div class="dir-item">
+          <div class="dir-name">
+            Dir. Ejecutiva de Equipos
+            <small>Luis De Gracia</small>
+          </div>
+          <div class="dir-nums">
+            <div class="val" style="color:var(--teal2);">B/. 4,183,272.12</div>
+            <div class="pct">Comprometido total</div>
+          </div>
+        </div>
+        <div class="dir-item sky-border">
+          <div class="dir-name">
+            Oficina de Transporte
+            <small>José Henríquez</small>
+          </div>
+          <div class="dir-nums">
+            <div class="val" style="color:var(--sky);">B/. 341,342.80</div>
+            <div class="pct">Comprometido total</div>
+          </div>
+        </div>
+        <div class="dir-item" style="border-left-color: var(--orange);">
+          <div class="dir-name">
+            Otras Direcciones
+            <small>Obras / Laboratorio / Asuntos Comunitarios</small>
+          </div>
+          <div class="dir-nums">
+            <div class="val" style="color:var(--orange);">B/. 128,800.00</div>
+            <div class="pct">Comprometido total</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; border-top:1px solid var(--border); padding-top:14px;">
+        <div class="card-title" style="margin-bottom:10px;">Costos UNOPS</div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+          <span style="color:var(--muted);">Costos de Gestión</span>
+          <span style="font-family:'DM Mono',monospace;">B/. 1,386,273.63</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px;">
+          <span style="color:var(--muted);">Costos Indirectos</span>
+          <span style="font-family:'DM Mono',monospace;">B/. 1,369,368.55</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de compromisos -->
+  <div class="chart-card">
+    <div class="card-title">Tabla de Estado Financiero · Componente 5</div>
+    <div class="card-subtitle">Enmienda No. 9 · Corte al 15/04/2026</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th class="amount">Presupuesto E-9</th>
+          <th class="amount">OC Firmadas</th>
+          <th class="amount">Pagado</th>
+          <th class="amount">Saldo OC</th>
+          <th class="amount">En Trámite</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Dirección Nacional de Mantenimiento</strong></td>
+          <td class="amount" style="color:var(--gold2);">8,960,550.79</td>
+          <td class="amount">5,367,171.09</td>
+          <td class="amount" style="color:var(--green);">980,445.89</td>
+          <td class="amount">4,386,725.20</td>
+          <td class="amount" style="color:var(--sky);">1,997,096.20</td>
+          <td><span class="pill pill-gold">En Ejecución</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:24px; color:var(--muted);">LTA Asfalto</td>
+          <td class="amount">4,284,772.60</td>
+          <td class="amount">2,498,971.80</td>
+          <td class="amount" style="color:var(--green);">849,676.00</td>
+          <td class="amount">1,649,295.80</td>
+          <td class="amount">1,605,936.80</td>
+          <td><span class="pill pill-green">Activo</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:24px; color:var(--muted);">LTA Material Pétreo</td>
+          <td class="amount">258,560.00</td>
+          <td class="amount">158,660.00</td>
+          <td class="amount" style="color:var(--green);">100,700.00</td>
+          <td class="amount">57,960.00</td>
+          <td class="amount">—</td>
+          <td><span class="pill pill-green">Activo</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:24px; color:var(--muted);">Repuestos plantas asfalto</td>
+          <td class="amount">233,946.07</td>
+          <td class="amount">—</td>
+          <td class="amount">—</td>
+          <td class="amount">—</td>
+          <td class="amount">233,946.07</td>
+          <td><span class="pill pill-orange">En Solicitud</span></td>
+        </tr>
+        <tr>
+          <td><strong>Dir. Ejecutiva de Equipos</strong></td>
+          <td class="amount" style="color:var(--gold2);">4,183,272.12</td>
+          <td class="amount">2,709,539.29</td>
+          <td class="amount" style="color:var(--green);">30,069.89</td>
+          <td class="amount">2,679,469.40</td>
+          <td class="amount" style="color:var(--sky);">291,259.40</td>
+          <td><span class="pill pill-gold">En Ejecución</span></td>
+        </tr>
+        <tr>
+          <td style="padding-left:24px; color:var(--muted);">Horas máquinas</td>
+          <td class="amount">3,716,522.43</td>
+          <td class="amount">2,684,049.00</td>
+          <td class="amount" style="color:var(--green);">22,600.00</td>
+          <td class="amount">2,661,449.00</td>
+          <td class="amount">—</td>
+          <td><span class="pill pill-green">Activo</span></td>
+        </tr>
+        <tr>
+          <td><strong>Dir. de Administración y Finanzas</strong></td>
+          <td class="amount" style="color:var(--gold2);">341,342.80</td>
+          <td class="amount">41,342.80</td>
+          <td class="amount" style="color:var(--green);">—</td>
+          <td class="amount">41,342.80</td>
+          <td class="amount">—</td>
+          <td><span class="pill pill-gold">En Ejecución</span></td>
+        </tr>
+        <tr>
+          <td><strong>Costos UNOPS</strong></td>
+          <td class="amount" style="color:var(--teal2);">2,755,642.18</td>
+          <td class="amount">161,475.83</td>
+          <td class="amount" style="color:var(--green);">—</td>
+          <td class="amount">1,530,167.64</td>
+          <td class="amount">—</td>
+          <td><span class="pill pill-muted">Comprometido</span></td>
+        </tr>
+        <tr style="background:rgba(201,168,76,0.05);">
+          <td><strong>TOTAL E-9</strong></td>
+          <td class="amount" style="color:var(--gold2); font-weight:700;">13,224,331.77</td>
+          <td class="amount" style="font-weight:700;">5,408,513.89</td>
+          <td class="amount" style="color:var(--green); font-weight:700;">980,445.89</td>
+          <td class="amount" style="font-weight:700;">4,428,068.00</td>
+          <td class="amount" style="color:var(--sky); font-weight:700;">1,997,096.20</td>
+          <td><span class="pill pill-gold">En Progreso</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /ejecucion -->
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 3: RUBROS
+══════════════════════════════════════════ -->
+<div id="rubros" class="section">
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="card-title">Distribución por Rubro · E-9</div>
+      <div class="card-subtitle">Comprometido total por categoría</div>
+      <div class="chart-wrap" style="height:300px;">
+        <canvas id="chartRubros"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Comparativo de Rubros · E-8 vs E-9</div>
+      <div class="card-subtitle">Pagado / comprometido acumulado</div>
+      <div class="chart-wrap" style="height:300px;">
+        <canvas id="chartRubrosComp"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="card-title">Detalle de Rubros · E-8 y E-9 Combinado</div>
+    <div class="card-subtitle">Total comprometido/pagado por rubro</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Rubro</th>
+          <th class="amount">E-8</th>
+          <th class="amount">E-9</th>
+          <th class="amount">Total E-8 + E-9</th>
+          <th>Participación</th>
+        </tr>
+      </thead>
+      <tbody id="tablaRubros"></tbody>
+    </table>
+  </div>
+
+</div><!-- /rubros -->
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 4: COMPARATIVO
+══════════════════════════════════════════ -->
+<div id="comparativo" class="section">
+
+  <div class="kpi-row">
+    <div class="kpi-card gold">
+      <div class="kpi-label">Ingresos E-8 + E-9</div>
+      <div class="kpi-value">B/. 24.29M</div>
+      <div class="kpi-sub">Total transferido a UNOPS</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Inversión Total</div>
+      <div class="kpi-value">B/. 21.71M</div>
+      <div class="kpi-sub">Gastos inversión E-8 + E-9</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Total Pagado</div>
+      <div class="kpi-value">B/. 11.13M</div>
+      <div class="kpi-sub">E-8: B/.10.15M · E-9: B/.0.98M</div>
+    </div>
+    <div class="kpi-card sky">
+      <div class="kpi-label">Efectivo Disponible</div>
+      <div class="kpi-value">B/. 1.52M</div>
+      <div class="kpi-sub">Solo aplica a E-9</div>
+    </div>
+  </div>
+
+  <div class="grid-2col">
+    <div class="chart-card">
+      <div class="card-title">Comparativo Financiero · E-8 vs E-9</div>
+      <div class="card-subtitle">Ingresos, gastos y ejecución</div>
+      <div class="chart-wrap" style="height:300px;">
+        <canvas id="chartComparativo"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="card-title">Distribución de Compromisos · E-9</div>
+      <div class="card-subtitle">Pagado vs. pendiente vs. en trámite</div>
+      <div class="chart-wrap" style="height:300px;">
+        <canvas id="chartCompromisos"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="card-title">Resumen Ejecutivo · E-8 y E-9</div>
+    <div class="card-subtitle">Ejecución acumulada al 15 de abril de 2026</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Descripción</th>
+          <th class="amount">E-8</th>
+          <th class="amount">E-9</th>
+          <th class="amount">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Ingresos Transferidos a UNOPS</td>
+          <td class="amount">B/. 11,417,637.00</td>
+          <td class="amount">B/. 12,867,962.00</td>
+          <td class="amount" style="color:var(--gold2); font-weight:700;">B/. 24,285,599.00</td>
+        </tr>
+        <tr>
+          <td>Total Gastos de Inversión</td>
+          <td class="amount">B/. 11,417,637.00</td>
+          <td class="amount">B/. 10,288,825.59</td>
+          <td class="amount" style="color:var(--teal2); font-weight:700;">B/. 21,706,462.59</td>
+        </tr>
+        <tr>
+          <td>Total Costos UNOPS</td>
+          <td class="amount">—</td>
+          <td class="amount">B/. 1,063,998.71</td>
+          <td class="amount">B/. 1,063,998.71</td>
+        </tr>
+        <tr>
+          <td>Total Efectivo Disponible</td>
+          <td class="amount">B/. —</td>
+          <td class="amount" style="color:var(--sky);">B/. 1,515,137.70</td>
+          <td class="amount" style="color:var(--sky); font-weight:700;">B/. 1,515,137.70</td>
+        </tr>
+        <tr style="background:rgba(34,197,94,0.04);">
+          <td><strong>Total Pagado</strong></td>
+          <td class="amount" style="color:var(--green);">B/. 10,146,526.94</td>
+          <td class="amount" style="color:var(--green);">B/. 980,445.89</td>
+          <td class="amount" style="color:var(--green); font-weight:700;">B/. 11,126,972.83</td>
+        </tr>
+        <tr>
+          <td>Saldo por Pagar (pendiente)</td>
+          <td class="amount">B/. 953,549.47</td>
+          <td class="amount">B/. 4,428,068.00</td>
+          <td class="amount">B/. 5,381,617.47</td>
+        </tr>
+        <tr>
+          <td>Comprometido en Trámite</td>
+          <td class="amount">B/. 317,560.59</td>
+          <td class="amount">B/. 1,997,096.20</td>
+          <td class="amount">B/. 2,314,656.79</td>
+        </tr>
+        <tr>
+          <td>En Solicitud (VoBo MOP)</td>
+          <td class="amount">—</td>
+          <td class="amount" style="color:var(--orange);">B/. 2,883,215.50</td>
+          <td class="amount" style="color:var(--orange);">B/. 2,883,215.50</td>
+        </tr>
+        <tr style="background:rgba(201,168,76,0.06);">
+          <td><strong>TOTAL E-8 y E-9</strong></td>
+          <td class="amount" style="font-weight:700;">B/. 11,417,637.00</td>
+          <td class="amount" style="font-weight:700;">B/. 10,288,825.59</td>
+          <td class="amount" style="color:var(--gold2); font-weight:700;">B/. 21,706,462.59</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /comparativo -->
+
+</div><!-- /main -->
+
+<script>
+// ── UTILITIES ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  // Animate progress bars
+  setTimeout(() => {
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      const w = el.style.width;
+      el.style.width = '0%';
+      setTimeout(() => el.style.width = w, 50);
+    });
+  }, 100);
+}
+
+// animate bars on load
+setTimeout(() => {
+  document.querySelectorAll('.progress-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0%';
+    setTimeout(() => el.style.width = w, 100);
+  });
+}, 200);
+
+const GRID = { color: 'rgba(255,255,255,0.05)' };
+const TICK = { color: '#8A9CC0', font: { family: 'DM Mono', size: 10 } };
+const FONT_LABEL = { family: 'DM Sans', size: 11 };
+const C = {
+  gold: '#C9A84C', gold2: '#E8C96A',
+  teal: '#0D9488', teal2: '#14B8A6',
+  sky: '#38BDF8', red: '#CE1126',
+  green: '#22C55E', orange: '#F59E0B',
+  muted: '#8A9CC0'
+};
+
+// ── CHART 1: INGRESOS DONUT ──
+new Chart(document.getElementById('chartIngresos'), {
+  type: 'doughnut',
+  data: {
+    labels: ['GC-23-A (2025)', 'GC-24-B (2026)', 'GC-24-C (2026)'],
+    datasets: [{
+      data: [5567962, 400000, 6900000],
+      backgroundColor: [C.gold, C.teal2, C.sky],
+      borderWidth: 0,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: { color: C.muted, font: { family: 'DM Mono', size: 10 }, padding: 12, boxWidth: 10 }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA', { minimumFractionDigits: 0 })}`
+        }
+      }
+    }
+  }
+});
+
+// ── CHART 2: ESTADO FONDOS ──
+new Chart(document.getElementById('chartEstado'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Pagado', 'Saldo OC por Pagar', 'En Trámite OC', 'VoBo MOP', 'Costos UNOPS', 'Disponible'],
+    datasets: [{
+      data: [980445.89, 4428068, 1997096.20, 2883215.5, 1063998.71, 1515137.70],
+      backgroundColor: [C.green, C.gold, C.sky, C.orange, C.teal2, '#1B2E6B'],
+      borderWidth: 0, hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: { color: C.muted, font: { family: 'DM Mono', size: 9 }, padding: 8, boxWidth: 9 }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA', { minimumFractionDigits: 0 })}`
+        }
+      }
+    }
+  }
+});
+
+// ── CHART 3: EJECUCIÓN POR DIRECCIÓN ──
+new Chart(document.getElementById('chartDirecciones'), {
+  type: 'bar',
+  data: {
+    labels: ['Dir. Industrias', 'Dir. Equipos', 'Of. Transporte', 'Otras', 'Costos UNOPS'],
+    datasets: [
+      {
+        label: 'Presupuesto Asignado',
+        data: [4777278.67, 4183272.12, 341342.80, 128800, 2755642.18],
+        backgroundColor: 'rgba(201,168,76,0.15)',
+        borderColor: C.gold,
+        borderWidth: 1
+      },
+      {
+        label: 'Comprometido Total',
+        data: [4597414.67, 4183272.12, 341342.80, 128800, 1691643.47],
+        backgroundColor: [C.gold, C.teal2, C.sky, C.orange, C.teal],
+        borderWidth: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: C.muted, font: FONT_LABEL } },
+      tooltip: { callbacks: { label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA')}` } }
+    },
+    scales: {
+      x: { grid: GRID, ticks: TICK },
+      y: { grid: GRID, ticks: { ...TICK, callback: v => 'B/.' + (v/1e6).toFixed(1) + 'M' } }
+    }
+  }
+});
+
+// ── CHART 4: RUBROS DONUT ──
+const rubrosLabels = ['LTA Asfalto','Horas Máquinas','Repuestos Equipos','LTA Mat. Pétreo','Rep. Plantas Asfalto','Of. Transporte','Otros'];
+const rubrosE9 = [4104908.60, 3716522.43, 466749.69, 258560, 233946.07, 341342.80, 128800];
+new Chart(document.getElementById('chartRubros'), {
+  type: 'doughnut',
+  data: {
+    labels: rubrosLabels,
+    datasets: [{
+      data: rubrosE9,
+      backgroundColor: [C.gold, C.teal2, C.sky, C.orange, C.green, '#8B5CF6', C.muted],
+      borderWidth: 0, hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '55%',
+    plugins: {
+      legend: { position: 'right', labels: { color: C.muted, font: { family: 'DM Mono', size: 9 }, padding: 8, boxWidth: 9 } },
+      tooltip: { callbacks: { label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA', {minimumFractionDigits: 0})}` } }
+    }
+  }
+});
+
+// ── CHART 5: RUBROS E8 vs E9 ──
+const rubrosE8 = [6242681.06, 3003852.25, 252568.28, 191522.14, 316800.30, 294402.40, 1115810.57];
+new Chart(document.getElementById('chartRubrosComp'), {
+  type: 'bar',
+  data: {
+    labels: rubrosLabels,
+    datasets: [
+      { label: 'E-8', data: rubrosE8, backgroundColor: 'rgba(201,168,76,0.7)', borderWidth: 0 },
+      { label: 'E-9', data: rubrosE9, backgroundColor: 'rgba(20,184,166,0.7)', borderWidth: 0 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: {
+      legend: { labels: { color: C.muted, font: FONT_LABEL } },
+      tooltip: { callbacks: { label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA')}` } }
+    },
+    scales: {
+      x: { grid: GRID, ticks: { ...TICK, callback: v => 'B/.' + (v/1e6).toFixed(1) + 'M' } },
+      y: { grid: GRID, ticks: { ...TICK, font: { family: 'DM Mono', size: 9 } } }
+    }
+  }
+});
+
+// ── TABLA RUBROS ──
+const rubrosData = [
+  ['LTA Asfalto', 6242681.06, 4104908.60, 10347589.66],
+  ['Horas Máquinas', 3003852.25, 3716522.43, 6720374.68],
+  ['Repuestos Equipos Pesados', 252568.28, 466749.69, 719317.97],
+  ['LTA Material Pétreo', 191522.14, 258560.00, 450082.14],
+  ['Rep. Plantas de Asfalto', 316800.30, 233946.07, 550746.37],
+  ['Of. Transporte / Flota Liviana', 294402.40, 341342.80, 635745.20],
+  ['Equipo Taller Mant. Correctivo', 438493.64, 0, 438493.64],
+  ['Dir. de Obras', 0, 50000, 50000],
+  ['Asuntos Comunitarios', 0, 28800, 28800],
+  ['Depto. Laboratorio', 0, 50000, 50000],
+  ['Transporte Aéreo', 104759.79, 0, 104759.79],
+  ['Otros', 572556.20, 37526, 610082.20],
+];
+const total = rubrosData.reduce((acc, r) => acc + r[3], 0);
+const tbody = document.getElementById('tablaRubros');
+rubrosData.forEach(r => {
+  const pct = (r[3] / total * 100).toFixed(1);
+  const barW = Math.max(pct, 1);
+  tbody.innerHTML += `
+    <tr>
+      <td>${r[0]}</td>
+      <td class="amount" style="color:var(--muted);">${r[1] > 0 ? 'B/. ' + r[1].toLocaleString('es-PA', {minimumFractionDigits: 2}) : '—'}</td>
+      <td class="amount" style="color:var(--teal2);">${r[2] > 0 ? 'B/. ' + r[2].toLocaleString('es-PA', {minimumFractionDigits: 2}) : '—'}</td>
+      <td class="amount" style="color:var(--gold2); font-weight:500;">B/. ${r[3].toLocaleString('es-PA', {minimumFractionDigits: 2})}</td>
+      <td style="min-width:120px; padding-top:14px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="flex:1; height:5px; background:rgba(255,255,255,0.06); border-radius:99px;">
+            <div style="width:${barW}%; height:100%; background:var(--gold); border-radius:99px;"></div>
+          </div>
+          <span style="font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); min-width:32px;">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+});
+
+// ── CHART 6: COMPARATIVO E8 vs E9 ──
+new Chart(document.getElementById('chartComparativo'), {
+  type: 'bar',
+  data: {
+    labels: ['Total Ingresos', 'Total Gastos Inv.', 'Total Pagado', 'Saldo por Pagar', 'Comprometido Trámite'],
+    datasets: [
+      {
+        label: 'E-8',
+        data: [11417637, 11417637, 10146526.94, 953549.47, 317560.59],
+        backgroundColor: 'rgba(201,168,76,0.75)', borderWidth: 0
+      },
+      {
+        label: 'E-9',
+        data: [12867962, 10288825.59, 980445.89, 4428068, 1997096.20],
+        backgroundColor: 'rgba(20,184,166,0.75)', borderWidth: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: C.muted, font: FONT_LABEL } },
+      tooltip: { callbacks: { label: ctx => ` B/. ${ctx.raw.toLocaleString('es-PA')}` } }
+    },
+    scales: {
+      x: { grid: GRID, ticks: { ...TICK, font: { family: 'DM Mono', size: 9 } } },
+      y: { grid: GRID, ticks: { ...TICK, callback: v => 'B/.' + (v/1e6).toFixed(1) + 'M' } }
+    }
+  }
+});
+
+// ── CHART 7: DISTRIBUCIÓN COMPROMISOS E-9 ──
+new Chart(document.getElementById('chartCompromisos'), {
+  type: 'pie',
+  data: {
+    labels: ['Pagado', 'Saldo OC por Pagar', 'En Trámite OC', 'VoBo MOP pendiente'],
+    datasets: [{
+      data: [980445.89, 4428068, 1997096.20, 2883215.50],
+      backgroundColor: [C.green, C.gold, C.sky, C.orange],
+      borderWidth: 0, hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: C.muted, font: { family: 'DM Mono', size: 10 }, padding: 12, boxWidth: 10 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const sum = ctx.dataset.data.reduce((a,b) => a+b, 0);
+            return ` B/. ${ctx.raw.toLocaleString('es-PA', {minimumFractionDigits: 0})} (${(ctx.raw/sum*100).toFixed(1)}%)`;
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
